@@ -2,11 +2,14 @@
     ViewData["Title"] = "Búsqueda de productos";
 }
 
-<h1>Búsqueda de productos</h1>
-<p class="text-muted">
-    Escriba al menos 2 letras del nombre o del código. Los resultados llegan por AJAX desde
-    <code>/api/productos/buscar</code> y el stock se valida en vivo con el servidor.
-</p>
+<div class="mb-4">
+    <a asp-controller="Home" asp-action="Index" class="text-decoration-none">Inicio</a>
+    <h1 class="h2 mt-2 mb-1">Búsqueda de productos</h1>
+    <p class="text-muted mb-0">
+        Escriba al menos 2 letras del nombre o del código. Los resultados llegan por AJAX desde
+        <code>/api/productos/buscar</code> y el stock se valida en vivo con el servidor.
+    </p>
+</div>
 
 <div class="row g-4">
     <div class="col-lg-6">
