@@ -17,10 +17,6 @@
         padding: 1.5rem;
     }
 
-    .pedido-create-page .breadcrumb {
-        color: var(--pedido-muted);
-    }
-
     .pedido-create-page .card {
         border: 1px solid var(--pedido-border) !important;
         border-radius: 13px;
@@ -28,14 +24,6 @@
 
     .pedido-create-page .card-body {
         padding: 1.5rem;
-    }
-
-    .pedido-step-number {
-        color: var(--pedido-green);
-        font-size: .75rem;
-        font-weight: 800;
-        letter-spacing: .04em;
-        padding-top: .2rem;
     }
 
     .pedido-create-page .form-control,
@@ -140,17 +128,10 @@
 </style>
 
 <div class="pedido-create-page">
-<nav aria-label="breadcrumb" class="mb-3">
-    <ol class="breadcrumb small mb-0">
-        <li class="breadcrumb-item">Ventas</li>
-        <li class="breadcrumb-item">Pedidos</li>
-        <li class="breadcrumb-item active" aria-current="page">Nuevo</li>
-    </ol>
-</nav>
-
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
     <div>
-        <h1 class="h2 mb-1">Crear pedido</h1>
+        <a asp-action="Index" class="text-decoration-none">Pedidos</a>
+        <h1 class="h2 mt-2 mb-1">Crear pedido</h1>
         <p class="text-muted mb-0">Selecciona un cliente y agrega los productos solicitados.</p>
     </div>
 </div>
@@ -163,21 +144,19 @@
             <section class="card shadow-sm mb-4" aria-labelledby="cliente-titulo">
                 <div class="card-body p-4">
                     <div class="d-flex gap-3">
-                        <span class="pedido-step-number">01</span>
                         <div class="flex-grow-1">
                             <h2 class="h5 mb-1" id="cliente-titulo">Cliente</h2>
-                            <p class="text-muted small mb-3">¿Para quién estamos preparando este pedido?</p>
-                            <label asp-for="ClienteId" class="form-label small fw-semibold">Buscar cliente por nombre o identificación</label>
+                                                        <label asp-for="ClienteId" class="form-label small fw-semibold">Cliente</label>
                             <div class="row g-2">
                                 <div class="col-md-7">
                             <select asp-for="ClienteId" asp-items="Model.Clientes" class="form-select">
-                                <option value="">Buscar o seleccionar un cliente...</option>
+                                <option value="">Seleccione un cliente</option>
                             </select>
                             <span asp-validation-for="ClienteId" class="text-danger small"></span>
                                 </div>
                                 <div class="col-md-5">
                                     <div id="cliente-seleccionado" class="alert alert-light border mb-0 py-2 small" role="status">
-                                        Selecciona un cliente para asociarlo al pedido.
+                                        Sin cliente seleccionado
                                     </div>
                                 </div>
                             </div>
@@ -189,19 +168,15 @@
             <section class="card shadow-sm" aria-labelledby="productos-titulo">
                 <div class="card-body p-4">
                     <div class="d-flex gap-3">
-                        <span class="pedido-step-number">02</span>
                         <div class="flex-grow-1">
                             <h2 class="h5 mb-1" id="productos-titulo">Productos del pedido</h2>
-                            <p class="text-muted small mb-3">Busca por nombre o código y agrega las unidades.</p>
-
+                            
                             <div class="input-group mb-2">
-                                <span class="input-group-text bg-white" aria-hidden="true">⌕</span>
                                 <label for="buscar-producto" class="visually-hidden">Buscar producto por nombre o código</label>
                                 <input id="buscar-producto" type="search" class="form-control"
                                        placeholder="Buscar producto por nombre o código..." autocomplete="off" />
-                                <button type="button" class="btn btn-success" id="buscar-agregar-producto">＋ Agregar</button>
+                                <button type="button" class="btn btn-success" id="buscar-agregar-producto">Agregar</button>
                             </div>
-                            <p class="form-text">Escribe al menos 2 caracteres para ver hasta 10 coincidencias.</p>
                             <p id="resultado-busqueda" class="small text-muted" aria-live="polite"></p>
                             <div id="resultados-productos" class="pedido-search-results" role="region"
                                  aria-label="Resultados de búsqueda" hidden></div>
@@ -252,10 +227,10 @@
                                                 <label asp-for="Lineas[i].Cantidad" class="form-label small fw-semibold"></label>
                                                 <div class="input-group">
                                                     <button type="button" class="btn btn-outline-secondary cantidad-ajustar"
-                                                            data-cambio="-1" aria-label="Restar una unidad">−</button>
+                                                            data-cambio="-1" aria-label="Restar una unidad">-</button>
                                                     <input asp-for="Lineas[i].Cantidad" class="form-control cantidad-linea text-center" min="1" />
                                                     <button type="button" class="btn btn-outline-secondary cantidad-ajustar"
-                                                            data-cambio="1" aria-label="Agregar una unidad">＋</button>
+                                                            data-cambio="1" aria-label="Agregar una unidad">+</button>
                                                 </div>
                                                 <span asp-validation-for="Lineas[i].Cantidad" class="text-danger small"></span>
                                             </div>
@@ -274,7 +249,7 @@
                                             </div>
                                             <div class="col-4 col-lg-4 d-flex justify-content-end align-items-end">
                                                 <button type="button" class="btn btn-outline-danger btn-remover-linea"
-                                                        aria-label="Eliminar producto">×</button>
+                                                        aria-label="Eliminar producto">x</button>
                                             </div>
                                             <div class="col-12 d-flex justify-content-between align-items-center border-top pt-2 small">
                                                 <span class="text-muted">Importe de la línea</span>
@@ -286,7 +261,7 @@
                             </div>
 
                             <button type="button" class="btn btn-outline-success" id="agregar-linea">
-                                <span aria-hidden="true">＋</span> Agregar otro producto
+                                <span aria-hidden="true">+</span> Agregar otro producto
                             </button>
                         </div>
                     </div>
@@ -312,7 +287,7 @@
                     </div>
                     <div class="d-flex justify-content-between mb-2">
                         <span class="text-muted">Descuento</span>
-                        <span id="resumen-descuento">− ₡0,00</span>
+                        <span id="resumen-descuento">- ₡0,00</span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
                         <span class="text-muted">Subtotal neto</span>
@@ -328,12 +303,10 @@
                         <strong class="fs-4 total-pedido" id="resumen-total">₡0,00</strong>
                     </div>
                     <div id="estado-stock" class="alert alert-light border small mb-3" role="status">
-                        Agrega productos para validar el stock.
+                        Sin productos agregados
                     </div>
                     <button type="submit" class="btn btn-success btn-lg w-100">Confirmar pedido</button>
-                    <p class="text-muted small mt-3 mb-0">
-                        Al confirmar, se registrará el pedido y se actualizará el stock disponible.
-                    </p>
+                    <a asp-action="Index" class="btn btn-outline-secondary w-100 mt-2">Cancelar</a>
                 </div>
             </section>
         </aside>
@@ -530,7 +503,7 @@
                     precio.textContent = moneda.format(producto.precio);
                     const agregar = document.createElement('span');
                     agregar.className = 'text-success fw-semibold text-nowrap';
-                    agregar.textContent = '＋ Agregar';
+                    agregar.textContent = 'Agregar';
                     boton.append(grupo, precio, agregar);
                     resultadosProductos.append(boton);
                 });
@@ -638,14 +611,14 @@
                 document.getElementById('resumen-cliente').textContent = clienteNombre;
                 const clienteSeleccionado = document.getElementById('cliente-seleccionado');
                 clienteSeleccionado.textContent = clienteNombre === 'Sin seleccionar'
-                    ? 'Selecciona un cliente para asociarlo al pedido.'
-                    : `✓ Cliente seleccionado · ${clienteNombre}`;
+                    ? 'Sin cliente seleccionado'
+                    : `Cliente seleccionado · ${clienteNombre}`;
                 clienteSeleccionado.classList.toggle('alert-success', clienteNombre !== 'Sin seleccionar');
                 clienteSeleccionado.classList.toggle('alert-light', clienteNombre === 'Sin seleccionar');
                 document.getElementById('resumen-productos').textContent =
                     `${productosSeleccionados} ${productosSeleccionados === 1 ? 'artículo' : 'artículos'} · ${unidades} unidades`;
                 document.getElementById('resumen-bruto').textContent = moneda.format(bruto);
-                document.getElementById('resumen-descuento').textContent = `− ${moneda.format(descuentos)}`;
+                document.getElementById('resumen-descuento').textContent = `- ${moneda.format(descuentos)}`;
                 document.getElementById('resumen-subtotal').textContent = moneda.format(bruto - descuentos);
                 document.getElementById('resumen-impuestos').textContent = moneda.format(impuestos);
                 document.getElementById('resumen-total').textContent = moneda.format(bruto - descuentos + impuestos);
@@ -655,9 +628,9 @@
                 estadoStock.classList.toggle('alert-danger', productosSeleccionados > 0 && !stockValido);
                 estadoStock.classList.toggle('alert-light', productosSeleccionados === 0);
                 estadoStock.textContent = productosSeleccionados === 0
-                    ? 'Agrega productos para validar el stock.'
+                    ? 'Sin productos agregados'
                     : stockValido
-                        ? '✓ Stock disponible. Se verificará nuevamente al confirmar.'
+                        ? 'Stock disponible'
                         : hayDuplicados
                             ? 'Un producto solo puede aparecer una vez. Ajusta la cantidad en su línea.'
                             : 'Revisa cantidades o descuentos antes de confirmar.';

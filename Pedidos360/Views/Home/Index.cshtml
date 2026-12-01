@@ -1,8 +1,34 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Resumen";
+    var hora = DateTime.Now.Hour;
+    var saludo = hora < 12 ? "¡Buenos días!" : hora < 19 ? "¡Buenas tardes!" : "¡Buenas noches!";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="home-hero">
+    <div>
+        <h1>@saludo</h1>
+        <p>Aquí tienes accesos rápidos a lo que sucede en tu negocio.</p>
+    </div>
+</div>
+
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <div class="d-grid gap-2 mt-4">
+        <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Login">Iniciar sesión</a>
+        <a class="btn btn-outline-secondary" asp-area="Identity" asp-page="/Account/Register">Crear cuenta</a>
+    </div>
+}
+
+<div class="home-cards">
+    @if (User.IsInRole("Admin"))
+    {
+        <a class="home-card" asp-controller="Productos" asp-action="Index"><strong>Productos</strong><small>Catálogo, precios y existencias</small></a>
+        <a class="home-card" asp-controller="Clientes" asp-action="Index"><strong>Clientes</strong><small>Directorio de clientes</small></a>
+        <a class="home-card" asp-controller="Categorias" asp-action="Index"><strong>Categorías</strong><small>Organiza tu catálogo</small></a>
+    }
+    @if (User.IsInRole("Admin") || User.IsInRole("Vendedor"))
+    {
+        <a class="home-card" asp-controller="Pedidos" asp-action="Index"><strong>Pedidos</strong><small>Consulta los últimos movimientos</small></a>
+        <a class="home-card" asp-controller="Pedidos" asp-action="Create"><strong>Crear pedido</strong><small>Registra una nueva venta</small></a>
+    }
 </div>

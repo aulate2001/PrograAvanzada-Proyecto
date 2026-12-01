@@ -1,4 +1,10 @@
-
+@{
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string Activo(params string[] nombres) => nombres.Contains(controlador) ? "active" : "";
+    var esAdmin = User.IsInRole("Admin");
+    var esVendedor = User.IsInRole("Vendedor");
+    var sesion = User.Identity?.IsAuthenticated == true;
+}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -9,81 +15,103 @@
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Pedidos360.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Pedidos360</a>
+<body class="@(sesion ? "app-body" : "auth-body")">
+    @if (sesion)
+    {
+        <div class="app-shell">
+            <aside class="sidebar" id="sidebar">
+                <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="brand-logo">P</span>
+                    <span>
+                        <span class="brand-name">Pedidos360</span>
+                        <span class="brand-sub">Inventario y pedidos B2B</span>
+                    </span>
+                </a>
 
-                <button class="navbar-toggler" type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target=".navbar-collapse"
-                        aria-controls="navbarSupportedContent"
-                        aria-expanded="false"
-                        aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+                <div class="nav-label">Menú principal</div>
+                <nav class="side-nav">
+                    <a class="@Activo("Home")" asp-controller="Home" asp-action="Index">Inicio</a>
 
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                    @if (esAdmin)
+                    {
+                        <a class="@Activo("Productos")" asp-controller="Productos" asp-action="Index">Productos</a>
+                        <a class="@Activo("Clientes")" asp-controller="Clientes" asp-action="Index">Clientes</a>
+                        <a class="@Activo("Categorias")" asp-controller="Categorias" asp-action="Index">Categorías</a>
+                    }
 
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Inicio</a>
-                        </li>
+                    @if (esAdmin || esVendedor)
+                    {
+                        <a class="@Activo("Pedidos")" asp-controller="Pedidos" asp-action="Index">Pedidos</a>
+                        <a class="@Activo("Busqueda")" asp-controller="Busqueda" asp-action="Index">Buscar productos</a>
+                    }
+                </nav>
 
-                        @if (User.IsInRole("Admin") || User.IsInRole("Vendedor"))
+                <partial name="_LoginPartial" />
+            </aside>
+
+            <div class="app-main">
+                <header class="topbar">
+                    <div>
+                        <div class="crumb">Inicio / @ViewData["Title"]</div>
+                        <div class="topbar-title">@ViewData["Title"]</div>
+                    </div>
+                    <div class="topbar-right">
+                        @if (esAdmin)
                         {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Pedidos" asp-action="Index">Pedidos</a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Pedidos" asp-action="Create">Crear pedido</a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Busqueda" asp-action="Index">Buscar productos</a>
-                            </li>
+                            <form asp-controller="Productos" asp-action="Index" method="get" class="topbar-search">
+                                <input name="nombre" type="search" placeholder="Buscar productos..." aria-label="Buscar productos" />
+                            </form>
                         }
-
-                        @if (User.IsInRole("Admin"))
+                        @if (esAdmin || esVendedor)
                         {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Productos" asp-action="Index">Productos</a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Clientes" asp-action="Index">Clientes</a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Categorias" asp-action="Index">Categorías</a>
-                            </li>
+                            <a class="btn btn-primary" asp-controller="Pedidos" asp-action="Create">+ Crear pedido</a>
                         }
+                    </div>
+                </header>
 
-                    </ul>
+                <main role="main" class="content">
+                    <partial name="_Alertas" />
+                    @RenderBody()
+                </main>
 
-                    <partial name="_LoginPartial" />
-                </div>
+                <footer class="app-footer">
+                    <span>PEDIDOS360 / &copy; 2026</span>
+                    <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a>
+                </footer>
             </div>
-        </nav>
-    </header>
-
-    <div class="container">
-        <main role="main" class="pb-3">
-            <partial name="_Alertas" />
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Pedidos360 -
-            <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
-    </footer>
+    }
+    else
+    {
+        <div class="auth-shell">
+            <section class="auth-hero">
+                <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="brand-logo">P</span>
+                    <span>
+                        <span class="brand-name">Pedidos360</span>
+                        <span class="brand-sub">Inventario y pedidos B2B</span>
+                    </span>
+                </a>
+                <div class="auth-hero-text">
+                    <h1>Vende mejor.<br />Gestiona con claridad.</h1>
+                    <p>Todo lo que tu equipo necesita, en un solo lugar.</p>
+                    <ul>
+                        <li><span></span>Catálogo organizado y actualizado</li>
+                        <li><span></span>Clientes siempre a tu alcance</li>
+                        <li><span></span>Pedidos conectados al inventario</li>
+                    </ul>
+                </div>
+                <small>&copy; 2026 Pedidos360</small>
+            </section>
+            <main role="main" class="auth-panel">
+                <div class="auth-box">
+                    <partial name="_Alertas" />
+                    @RenderBody()
+                </div>
+            </main>
+        </div>
+    }
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
