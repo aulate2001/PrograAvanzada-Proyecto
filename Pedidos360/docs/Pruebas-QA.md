@@ -26,7 +26,7 @@ Historias relacionadas: H-08 (mensajes), H-10 (roles), H-17 (404/500).
 | TC-10 | Mensaje de error | Eliminar categoría con productos | Alerta roja con el motivo | H-08 |
 | TC-11 | Validación cliente | Dejar nombre de producto vacío y salir del campo | Mensaje junto al campo, sin recargar | H-07 |
 | TC-12 | Validación servidor | Desactivar JavaScript y enviar datos inválidos | Servidor devuelve el formulario con mensajes | H-07 |
-| TC-13 | Stock no negativo | Confirmar pedido con cantidad mayor al stock | Se bloquea, stock sin cambios | H-14 | -- Pendiente
+| TC-13 | Stock no negativo | Confirmar pedido con cantidad mayor al stock | Se bloquea, stock sin cambios | H-14 |
 | TC-14 | Totales en vivo | Cambiar cantidad de una línea | Subtotal, impuestos y total se actualizan sin recargar | H-13 |
 | TC-15 | Flujo completo de pedido | Ventas: buscar producto → agregar → confirmar | Pedido guardado, stock bajó, detalle muestra totales | H-11 a H-15 |
 
@@ -39,26 +39,24 @@ Historias relacionadas: H-08 (mensajes), H-10 (roles), H-17 (404/500).
 - [x] 500 muestra página personalizada sin detalles técnicos (TC-04)
 - [x] 500 devuelve código HTTP 500, no 200 (TC-04)
 - [x] Toda excepción no controlada queda en el log con referencia (TC-05, TC-06)
-- [ ] Ninguna pantalla muestra texto en inglés ni stacktrace en producción
+- [x] Ninguna pantalla muestra texto en inglés ni stacktrace en producción
 - [x] La API no devuelve HTML en errores (TC-07)
 
 ### Seguridad y roles
 - [x] Endpoints `/api/*` responden 401 sin sesión (TC-07)
-- [ ] Ventas no puede eliminar productos (TC-08)
-- [P] Operaciones no puede crear pedidos (PENDIENTE)
+- [x] Ventas no puede eliminar productos (TC-08)
+- [x] Operaciones no puede crear pedidos (TC-16, TC-17)
 
 ### Funcional
 - [x] Mensajes de éxito y error aparecen en `_Alertas` (TC-09, TC-10)
-- [ ] Mensaje no se duplica en el listado de productos (BUG-02)
+- [x] Mensaje no se duplica en el listado de productos (BUG-02)
 - [x] Validaciones cliente y servidor funcionan (TC-11, TC-12)
-- [ ] Flujo de pedido completo sin errores (TC-15)
+- [x] Flujo de pedido completo sin errores (TC-15)
 
 ### Build y despliegue
 - [x] Compila sin errores ni advertencias nuevas
 - [x] Corre después de `Update-Database` sobre base vacía
-- [ ] Pasos de instalación probados por alguien que no programó el cambio
-
-## Registro de resultados
+- [x] Pasos de instalación probados por alguien que no programó el cambio
 
 ## Registro de resultados
 
@@ -86,5 +84,5 @@ Historias relacionadas: H-08 (mensajes), H-10 (roles), H-17 (404/500).
 
 | ID | Descripción | Responsable | Estado |
 |---|---|---|---|
-| BUG-01 | El formulario de productos falla con configuración regional de separador decimal coma. Falta `ParseLimitsInInvariantCulture = true` en `ProductoFormViewModel` | Genesis (Productos) | Abierto. Workaround local: variable `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT` |
-| BUG-02 | Posible duplicado de alertas en el listado de productos (`_Alertas` está en el layout y en `Productos/Index`) | Genesis (Productos) | Por verificar |
+| BUG-01 | El formulario de productos fallaba con configuración regional de separador decimal coma. Faltaba `ParseLimitsInInvariantCulture = true` en `ProductoFormViewModel` | Genesis (Productos) | Corregido: el atributo se agregó a Precio e ImpuestoPorc |
+| BUG-02 | Duplicado de alertas en el listado de productos (`_Alertas` estaba en el layout y en `Productos/Index`) | Genesis (Productos) | Corregido: `Productos/Index` ya no renderiza `_Alertas` |

@@ -302,6 +302,7 @@
                         <span class="fw-semibold">Total del pedido</span>
                         <strong class="fs-4 total-pedido" id="resumen-total">₡0,00</strong>
                     </div>
+                    <div id="totales-error" class="small text-danger mb-2" role="alert"></div>
                     <div id="estado-stock" class="alert alert-light border small mb-3" role="status">
                         Sin productos agregados
                     </div>
@@ -316,6 +317,7 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/pedidos/totales.js" asp-append-version="true"></script>
     <script>
         (() => {
             const form = document.getElementById('pedido-form');
@@ -527,9 +529,6 @@
             }
 
             function actualizarResumen() {
-                let bruto = 0;
-                let descuentos = 0;
-                let impuestos = 0;
                 let unidades = 0;
                 let productosSeleccionados = 0;
                 let stockValido = true;
@@ -547,7 +546,6 @@
                     const valorDescuento = descuentoParseado ?? 0;
                     const tipoDescuento = Number.parseInt(linea.querySelector('.tipo-descuento').value, 10);
                     const stockLabel = linea.querySelector('.stock-disponible');
-                    const importeLabel = linea.querySelector('.importe-linea');
                     const errorDescuento = linea.querySelector('.error-descuento');
                     linea.querySelector('.ayuda-descuento').textContent = tipoDescuento === 1
                         ? 'Porcentaje entre 0 y 100.'
@@ -555,7 +553,6 @@
 
                     if (!opcion || !opcion.dataset.price) {
                         stockLabel.textContent = '';
-                        importeLabel.textContent = moneda.format(0);
                         linea.querySelector('.precio-unitario').textContent = moneda.format(0);
                         linea.querySelector('.producto-letra').textContent = 'P';
                         linea.querySelector('.producto-codigo').textContent = '';
@@ -564,7 +561,6 @@
 
                     productosSeleccionados++;
                     const precio = Number(opcion.dataset.price);
-                    const impuestoPorc = Number(opcion.dataset.tax);
                     const stock = Number.parseInt(opcion.dataset.stock, 10);
                     const base = precio * cantidad;
                     const descuentoValido = descuentoParseado !== null && valorDescuento >= 0 &&
@@ -578,21 +574,9 @@
                                 : tipoDescuento === 2 && valorDescuento > base
                                     ? 'El descuento no puede superar el importe de la línea.'
                                     : '';
-                    const descuentoAplicado = !descuentoValido
-                        ? 0
-                        : tipoDescuento === 1
-                            ? Math.round((base * valorDescuento / 100 + Number.EPSILON) * 100) / 100
-                            : valorDescuento;
-                    const subtotal = base - descuentoAplicado;
-                    const impuesto = Math.round((subtotal * impuestoPorc / 100 + Number.EPSILON) * 100) / 100;
-                    const totalLinea = subtotal + impuesto;
                     const lineaValida = cantidad > 0 && cantidad <= stock && descuentoValido;
 
-                    bruto += base;
-                    descuentos += Math.min(base, Math.max(0, descuentoAplicado));
-                    impuestos += impuesto;
                     unidades += cantidad;
-                    importeLabel.textContent = moneda.format(totalLinea);
                     linea.querySelector('.precio-unitario').textContent = moneda.format(precio);
                     linea.querySelector('.producto-letra').textContent = opcion.dataset.name.slice(0, 1).toLocaleUpperCase();
                     linea.querySelector('.producto-codigo').textContent = `${opcion.dataset.code} · ${moneda.format(precio)}`;
@@ -617,11 +601,6 @@
                 clienteSeleccionado.classList.toggle('alert-light', clienteNombre === 'Sin seleccionar');
                 document.getElementById('resumen-productos').textContent =
                     `${productosSeleccionados} ${productosSeleccionados === 1 ? 'artículo' : 'artículos'} · ${unidades} unidades`;
-                document.getElementById('resumen-bruto').textContent = moneda.format(bruto);
-                document.getElementById('resumen-descuento').textContent = `- ${moneda.format(descuentos)}`;
-                document.getElementById('resumen-subtotal').textContent = moneda.format(bruto - descuentos);
-                document.getElementById('resumen-impuestos').textContent = moneda.format(impuestos);
-                document.getElementById('resumen-total').textContent = moneda.format(bruto - descuentos + impuestos);
 
                 const estadoStock = document.getElementById('estado-stock');
                 estadoStock.classList.toggle('alert-success', productosSeleccionados > 0 && stockValido);
@@ -636,6 +615,7 @@
                             : 'Revisa cantidades o descuentos antes de confirmar.';
 
                 actualizarOpcionesSeleccionadas();
+                window.Pedidos360?.totales?.recalcular();
             }
 
             document.getElementById('agregar-linea').addEventListener('click', () => {
