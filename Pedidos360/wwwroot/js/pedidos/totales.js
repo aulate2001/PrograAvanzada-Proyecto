@@ -1,10 +1,8 @@
-// Totales en vivo del pedido
-
 (function () {
     'use strict';
 
-    const cuerpo = document.querySelector('#lineas');
-    if (!cuerpo) {
+    const contenedor = document.querySelector('#lineas-pedido');
+    if (!contenedor) {
         return;
     }
 
@@ -20,40 +18,63 @@
         }
     }
 
-    function mostrarError(mensaje) {
-        texto('#totales-error', mensaje);
+    function leerDecimal(valor) {
+        const limpio = String(valor).trim().replace(/[\s ]/g, '');
+        if (!limpio) {
+            return 0;
+        }
+        const ultimoPunto = limpio.lastIndexOf('.');
+        const ultimaComa = limpio.lastIndexOf(',');
+        let normalizado = limpio;
+        if (ultimaComa > ultimoPunto) {
+            normalizado = limpio.replace(/\./g, '').replace(',', '.');
+        } else if (ultimaComa !== -1) {
+            normalizado = limpio.replace(/,/g, '');
+        }
+        const numero = Number(normalizado);
+        return Number.isFinite(numero) ? numero : 0;
     }
 
     function leerLineas() {
-        return [...cuerpo.querySelectorAll('tr[data-producto]')].map(fila => ({
-            productoId: Number(fila.dataset.producto),
-            cantidad: Number(fila.querySelector('[data-cantidad]')?.value) || 0,
-            tipoDescuento: Number(fila.querySelector('[data-tipo-descuento]')?.value) || 1,
-            descuento: Number(fila.querySelector('[data-descuento]')?.value) || 0
-        }));
+        return [...contenedor.querySelectorAll('.linea-pedido')]
+            .map(fila => ({
+                productoId: Number(fila.querySelector('.selector-producto')?.value) || 0,
+                cantidad: Number.parseInt(fila.querySelector('.cantidad-linea')?.value, 10) || 0,
+                tipoDescuento: Number(fila.querySelector('.tipo-descuento')?.value) || 1,
+                descuento: leerDecimal(fila.querySelector('.descuento-linea')?.value ?? '0')
+            }))
+            .filter(linea => linea.productoId > 0);
     }
 
     function limpiarTotales() {
-        cuerpo.querySelectorAll('[data-total-linea]').forEach(celda => { celda.textContent = ''; });
-        texto('#total-subtotal', dinero(0));
-        texto('#total-impuestos', dinero(0));
-        texto('#total-pedido', dinero(0));
+        contenedor.querySelectorAll('.importe-linea').forEach(celda => { celda.textContent = dinero(0); });
+        texto('#resumen-bruto', dinero(0));
+        texto('#resumen-descuento', `- ${dinero(0)}`);
+        texto('#resumen-subtotal', dinero(0));
+        texto('#resumen-impuestos', dinero(0));
+        texto('#resumen-total', dinero(0));
     }
 
     function mostrarResultado(resultado) {
+        limpiarTotales();
+        let bruto = 0;
+        let descuentos = 0;
         resultado.lineas.forEach(linea => {
-            const fila = cuerpo.querySelector(`tr[data-producto="${linea.productoId}"]`);
-            const celda = fila?.querySelector('[data-total-linea]');
-            if (celda) {
-                celda.textContent = dinero(linea.totalLinea);
-            }
+            bruto += linea.cantidad * linea.precioUnit;
+            descuentos += linea.descuentoMonto;
+            contenedor.querySelectorAll('.linea-pedido').forEach(fila => {
+                if (Number(fila.querySelector('.selector-producto')?.value) === linea.productoId) {
+                    fila.querySelector('.importe-linea').textContent = dinero(linea.totalLinea);
+                }
+            });
         });
-        texto('#total-subtotal', dinero(resultado.subtotal));
-        texto('#total-impuestos', dinero(resultado.impuestos));
-        texto('#total-pedido', dinero(resultado.total));
+        texto('#resumen-bruto', dinero(bruto));
+        texto('#resumen-descuento', `- ${dinero(descuentos)}`);
+        texto('#resumen-subtotal', dinero(resultado.subtotal));
+        texto('#resumen-impuestos', dinero(resultado.impuestos));
+        texto('#resumen-total', dinero(resultado.total));
     }
 
-    // Devuelve el mensaje de los errores de validacion
     async function leerError(respuesta) {
         try {
             const cuerpoError = await respuesta.json();
@@ -66,13 +87,12 @@
 
     async function calcular() {
         const lineas = leerLineas();
-        mostrarError('');
+        texto('#totales-error', '');
         if (lineas.length === 0) {
             limpiarTotales();
             return;
         }
 
-        // Solo usa la ultima peticion
         const numero = ++ultimaPeticion;
         try {
             const respuesta = await fetch('/api/pedidos/calcular', {
@@ -84,13 +104,13 @@
                 return;
             }
             if (!respuesta.ok) {
-                mostrarError(await leerError(respuesta));
+                texto('#totales-error', await leerError(respuesta));
                 return;
             }
             mostrarResultado(await respuesta.json());
         } catch {
             if (numero === ultimaPeticion) {
-                mostrarError('No se pudo conectar con el servidor.');
+                texto('#totales-error', 'No se pudo conectar con el servidor.');
             }
         }
     }
@@ -99,25 +119,6 @@
         clearTimeout(temporizador);
         temporizador = setTimeout(calcular, esperaMs);
     }
-
-    // Los eventos se escuchan en el cuerpo, asi funcionan tambien con las filas que se agreguen despues
-    cuerpo.addEventListener('input', evento => {
-        if (evento.target.matches('[data-cantidad], [data-descuento]')) {
-            recalcular();
-        }
-    });
-    cuerpo.addEventListener('change', evento => {
-        if (evento.target.matches('[data-tipo-descuento]')) {
-            recalcular();
-        }
-    });
-    cuerpo.addEventListener('click', evento => {
-        const boton = evento.target.closest('[data-quitar]');
-        if (boton) {
-            boton.closest('tr').remove();
-            recalcular();
-        }
-    });
 
     window.Pedidos360 = window.Pedidos360 || {};
     window.Pedidos360.totales = { recalcular };
